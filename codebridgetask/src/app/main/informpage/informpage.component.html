@@ -1,0 +1,7 @@
+<div *ngIf="article" class="article-page">
+  <h1 [innerHTML]="highlightHtml(article.title)"></h1>
+  <p class="meta">{{ article.newsSite || '' }} • {{ article.publishedAt | date:'longDate' }}</p>
+  <img *ngIf="article.imageUrl" [src]="article.imageUrl" alt="{{article.title}}" class="article-image">
+  <div class="content" [innerHTML]="highlightHtml(article.summary || article.summary)"></div>
+</div>
+<div *ngIf="!article">Loading...</div>

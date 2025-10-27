@@ -1,0 +1,36 @@
+<div class="container">
+  <div class="search-container">
+    <input 
+      type="text"
+      [(ngModel)]="searchText" 
+      (input)="filterArticles()"
+      placeholder="Filter by keywords"
+      class="search-input"
+    >
+  </div>
+
+  <div class="results-count" *ngIf="searchText">
+    Results: {{ filteredArticles.length }}
+  </div>
+
+  <div class="articles-grid">
+    <div class="article-card" *ngFor="let article of filteredArticles" (click)="navigateToArticle(article)">
+      <div class="card-image">
+        <img [src]="article.image_url" alt="{{article.title}}">
+      </div>
+
+      <div class="card-body">
+        <div class="meta">
+          <span class="calendar">🗓️</span>
+          <span class="date">{{ article.featured }}</span>
+        </div>
+
+        <h2 class="title" [innerHTML]="highlightMatches(article.title)"></h2>
+
+        <p class="excerpt" [innerHTML]="highlightMatches(article.summary | truncate:100)"></p>
+
+        <div class="read-more">Read more</div>
+      </div>
+    </div>
+  </div>
+</div>
