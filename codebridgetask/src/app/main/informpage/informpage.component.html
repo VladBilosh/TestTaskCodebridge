@@ -1,7 +1,21 @@
-<div *ngIf="article" class="article-page">
-  <h1 [innerHTML]="highlightHtml(article.title)"></h1>
-  <p class="meta">{{ article.newsSite || '' }} • {{ article.publishedAt | date:'longDate' }}</p>
-  <img *ngIf="article.imageUrl" [src]="article.imageUrl" alt="{{article.title}}" class="article-image">
-  <div class="content" [innerHTML]="highlightHtml(article.summary || article.summary)"></div>
+<div class="article-wrapper">
+  <div class="background-blur" *ngIf="article" [style.background-image]="'url(' + article.image_url + ')'"></div>
+  
+  <div class="article-container">
+    <div class="article-card" *ngIf="article">
+      <div class="article-meta">
+        <span class="article-date">{{ article.date }}</span>
+      </div>
+      
+      <h1 class="article-title" [innerHTML]="highlightHtml(article.title)"></h1>
+      
+      <div class="article-content">
+        <p>{{ article.summary || 'No summary available.' }}</p>
+      </div>
+
+      <a routerLink="/" class="back-link">← Back to homepage</a>
+    </div>
+    
+    <div class="loading" *ngIf="!article">Loading...</div>
+  </div>
 </div>
-<div *ngIf="!article">Loading...</div>

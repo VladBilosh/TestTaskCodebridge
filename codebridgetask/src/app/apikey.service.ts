@@ -11,7 +11,6 @@ export class ApikeyService {
   constructor(private http: HttpClient) {}
 
   getArticles(limit = 6): Observable<any[]> {
-    // API supports pagination / query params
     return this.http.get<any[]>(`${this.base}/articles?_limit=${limit}`);
   }
 

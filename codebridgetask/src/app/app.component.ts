@@ -13,8 +13,6 @@ import { HttpClientModule } from '@angular/common/http';
     RouterOutlet,
     CommonModule,
     FormsModule,
-    MainComponent,
-    TruncatePipe,
     HttpClientModule
   ],
   templateUrl: './app.component.html',

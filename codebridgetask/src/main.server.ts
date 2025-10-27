@@ -1,8 +1,19 @@
-import { BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { BootstrapContext } from '@angular/platform-browser';
+import { provideServerRendering } from '@angular/platform-server';
+import { provideServerRouting } from '@angular/ssr';
 import { AppComponent } from './app/app.component';
-import { config } from './app/app.config.server';
+import { appConfig } from './app/app.config';
+import { serverRoutes } from './app/app.routes.server';
 
-const bootstrap = (context: BootstrapContext) =>
-    bootstrapApplication(AppComponent, config, context);
+const serverConfig = {
+  providers: [
+    provideServerRendering(),
+    provideServerRouting(serverRoutes),
+    ...appConfig.providers
+  ]
+};
 
-export default bootstrap;
+export default (context: BootstrapContext) => {
+  return bootstrapApplication(AppComponent, serverConfig, context);
+};

@@ -13,6 +13,7 @@ interface Article {
   summary: string;
   image_url?: string;
   featured: boolean;
+  date?: string;
 }
 
 type ScoredArticle = Article & {
@@ -44,29 +45,57 @@ export class MainComponent implements OnInit {
     this.sf.getArticles(6)
       .pipe(finalize(() => {
         this.loading = false;
+        // Ensure filteredArticles is initialized
         if (!this.filteredArticles || this.filteredArticles.length === 0) {
           this.filteredArticles = this.articles.map(a => ({ ...a, titleMatches: 0, descriptionMatches: 0 }));
         }
       }))
-      .subscribe(
-        (items: any[]) => {
-          this.articles = items.map(i => ({
-            id: i.id,
-            title: i.title || '',
-            summary: i.summary || '', // Added summary property
-            image_url: i.imageUrl || i.image || '', // Changed to image_url to match Article interface
-            featured: i.featured || false, // Added featured property
-            date: i.publishedAt ? new Date(i.publishedAt).toLocaleDateString() : (i.date || '')
-          }));
+      .subscribe({
+        next: (response: any) => {
+          console.log('API response received:', response);
+          
+          // Extract results array from API response
+          const items = response?.results || response || [];
+          if (!Array.isArray(items)) {
+            console.error('Expected array but got:', items);
+            this.articles = [];
+            this.filteredArticles = [];
+            return;
+          }
+          
+          console.log('Processing', items.length, 'articles');
+          
+          this.articles = items.map(i => {
+            let formattedDate = '';
+            if (i.published_at) {
+              const date = new Date(i.published_at);
+              const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
+              formattedDate = date.toLocaleDateString('en-US', options);
+              // Remove comma and format as "Month Day, Year"
+              const parts = formattedDate.split(' ');
+              formattedDate = `${parts[1]} ${parts[0]}, ${parts[2]}`;
+            }
+            
+            return {
+              id: i.id,
+              title: i.title || '',
+              summary: i.summary || '',
+              image_url: i.image_url || '',
+              featured: i.featured || false,
+              date: formattedDate
+            };
+          });
+          
+          // Always initialize filteredArticles with all articles initially
           this.filteredArticles = this.articles.map(a => ({ ...a, titleMatches: 0, descriptionMatches: 0 }));
+          console.log('Loaded', this.articles.length, 'articles');
         },
-        (err: any) => {
-          // keep console logging typed error
+        error: (err: any) => {
           console.error('Failed to load articles', err);
-          // initialize empty filteredArticles so template iteration is safe
-          this.filteredArticles = this.articles.map(a => ({ ...a, titleMatches: 0, descriptionMatches: 0 }));
+          this.articles = [];
+          this.filteredArticles = [];
         }
-      );
+      });
   }
 
   filterArticles() {
@@ -128,6 +157,7 @@ export class MainComponent implements OnInit {
   }
 
   navigateToArticle(article: Article) {
+    console.log('Navigating to article:', article.id, article.title);
     // navigate by id (ensure your routes are configured)
     this.router.navigate(['/article', article.id]);
   }
